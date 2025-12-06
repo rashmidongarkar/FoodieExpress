@@ -1,23 +1,55 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import Navbar from "./NavBar";
+import Contact from "./Contact";
+import Cart from "./Cart";
+import Footer from "./Footer";
+import Home from "./Home";
 
 function App() {
+  const [cartOpen, setCartOpen] = useState(false); // toggle cart page
+  const [cart, setCart] = useState([]);           // cart items
+  const [page, setPage] = useState("home");       // "home" or "contact"
+
+  // Add item to cart, merge quantity if already exists
+  const addToCart = (item) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === item.id);
+      if (existing) {
+        return prev.map(i =>
+          i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i
+        );
+      } else {
+        return [...prev, item];
+      }
+    });
+  };
+
+  // Remove item from cart
+  const removeFromCart = (id) => {
+    setCart(prev => prev.filter(i => i.id !== id));
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      {/* Navbar with navigation and cart button */}
+      <Navbar
+        onCart={() => setCartOpen(!cartOpen)}
+        onNavigate={setPage}
+      />
+
+      {/* Main Content */}
+      {!cartOpen ? (
+        page === "home" ? (
+          <Home addToCart={addToCart} />
+        ) : (
+          <Contact />
+        )
+      ) : (
+        <Cart cart={cart} removeFromCart={removeFromCart} />
+      )}
+
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }
